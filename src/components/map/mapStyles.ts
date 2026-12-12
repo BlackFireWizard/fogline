@@ -16,7 +16,7 @@ const FONT_REG = ['Noto Sans Regular'];
 const FONT_BOLD = ['Noto Sans Bold'];
 const NAME: ExpressionSpecification = ['coalesce', ['get', 'name:de'], ['get', 'name']];
 
-interface Palette {
+export interface Palette {
   bg: string;
   bgPattern?: string;
   residential: string;
@@ -43,7 +43,7 @@ interface Palette {
   sky: { sky: string; horizon: string; fog: string };
 }
 
-const PALETTES: Record<Exclude<MapStyleId, 'satellite'>, Palette> = {
+export const PALETTES: Record<Exclude<MapStyleId, 'satellite'>, Palette> = {
   standard: {
     bg: '#0E1016',
     residential: '#12141B',
