@@ -1,0 +1,37 @@
+{
+  "name": "fogline",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "FOGLINE – Stadterkundung & Fitness PWA mit Fog-of-War",
+  "scripts": {
+    "dev": "vite",
+    "icons": "node scripts/gen-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@turf/turf": "^7.2.0",
+    "framer-motion": "^11.18.2",
+    "idb": "^8.0.3",
+    "lucide-react": "^0.468.0",
+    "maplibre-gl": "^5.24.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^1.2.0",
+    "workbox-window": "^7.3.0"
+  }
+}
