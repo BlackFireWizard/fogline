@@ -1,6 +1,7 @@
 import { destination, haversine, bearingTo } from '../lib/geo';
 import { useAppStore } from '../store/useAppStore';
 import type { LngLat } from '../types';
+import { positionBus } from './positionBus';
 import { controller } from './sessionController';
 import { routeOnFoot } from './routingService';
 
@@ -18,6 +19,7 @@ class WalkSimulator {
   private raf: number | null = null;
   private lastT = 0;
   private running = false;
+  private routeToken = 0;
 
   start() {
     if (this.running) return;
@@ -37,12 +39,12 @@ class WalkSimulator {
     if (this.raf !== null) cancelAnimationFrame(this.raf);
     this.raf = null;
     this.keys.clear();
-    this.path = [];
+    this.cancelPath();
   }
 
   setJoystick(x: number, y: number) {
     this.joy = { x, y };
-    if (x !== 0 || y !== 0) this.path = [];
+    if ((x !== 0 || y !== 0) && this.path.length) this.cancelPath();
   }
 
   get hasPath() {
@@ -51,18 +53,27 @@ class WalkSimulator {
 
   cancelPath() {
     this.path = [];
+    this.routeToken++;
+    if (S().simulator.walkTarget) S().patchSimulator({ walkTarget: null });
   }
 
   async walkTo(target: LngLat) {
-    const from = S().position;
+    const from = positionBus.last?.pos ?? S().position;
     if (!from) return;
     const { followRoads } = S().simulator;
+    const token = ++this.routeToken;
+    let path: LngLat[] = [from, target];
     if (followRoads && haversine(from, target) > 40) {
       S().toast('Route wird berechnet …');
-      this.path = await routeOnFoot(from, target);
-    } else this.path = [from, target];
-    // drop the first point (current position)
-    this.path.shift();
+      path = await routeOnFoot(from, target);
+      if (token !== this.routeToken) return; // a newer tap superseded this one
+    }
+    path.shift(); // drop the current position
+    this.path = path;
+    S().patchSimulator({ walkTarget: target });
+    const dist = path.reduce((acc, p, i) => acc + haversine(i ? path[i - 1] : from, p), 0);
+    const mins = Math.max(1, Math.round(dist / (S().simulator.speedKmh / 3.6) / 60));
+    S().toast(`Los geht’s · ${Math.round(dist)} m · ca. ${mins} min`, 'neon');
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -71,7 +82,7 @@ class WalkSimulator {
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
       this.keys.add(k);
-      this.path = [];
+      if (this.path.length) this.cancelPath();
       e.preventDefault();
     }
   };
@@ -86,7 +97,8 @@ class WalkSimulator {
     if (!this.running) return;
     const dt = Math.min(0.1, (t - this.lastT) / 1000);
     this.lastT = t;
-    const pos = S().position;
+    // read the live (unthrottled) position – the store copy is only refreshed every ~220 ms
+    const pos = positionBus.last?.pos ?? S().position;
     if (pos && S().simulator.source === 'sim') {
       const speed = S().simulator.speedKmh / 3.6;
       let vx = this.joy.x;
@@ -118,6 +130,7 @@ class WalkSimulator {
           }
         }
         controller.onPosition(cur, { source: 'sim', smooth: false });
+        if (!this.path.length) S().patchSimulator({ walkTarget: null });
       }
     }
     this.raf = requestAnimationFrame(this.loop);

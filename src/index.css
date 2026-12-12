@@ -226,3 +226,24 @@ body,
 input[type='range'] {
   accent-color: #c8ff00;
 }
+
+.fl-target {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+.fl-target-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #c8ff00;
+  animation: pulseRing 1.4s ease-out infinite;
+}
+.fl-target-dot {
+  position: absolute;
+  inset: 11px;
+  border-radius: 9999px;
+  background: #c8ff00;
+  box-shadow: 0 0 0 3px #0b0c10, 0 0 16px rgba(200, 255, 0, 0.9);
+}

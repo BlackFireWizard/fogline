@@ -32,6 +32,7 @@ export interface SimulatorState {
   clickToWalk: boolean;
   followRoads: boolean;
   gpsError: string | null;
+  walkTarget: LngLat | null;
 }
 
 export const emptySession = (): SessionStats => ({
@@ -137,7 +138,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   mystery: local.getMystery(),
   celebrations: [],
   toasts: [],
-  simulator: { open: false, source: 'sim', speedKmh: 5, clickToWalk: true, followRoads: true, gpsError: null },
+  simulator: { open: false, source: 'sim', speedKmh: 5, clickToWalk: true, followRoads: true, gpsError: null, walkTarget: null },
   resolvedFog: 'plain',
   weatherLabel: null,
   engineBusy: null,

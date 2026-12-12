@@ -36,10 +36,11 @@ export default function TopBar() {
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => patchSim({ open: !simOpen })}
-            className={`glass grid h-11 w-11 place-items-center rounded-full shadow-card ${simOpen ? 'ring-2 ring-neon' : ''}`}
+            className={`flex items-center gap-1.5 rounded-full py-1.5 pl-2 pr-3 shadow-card ${simOpen ? 'bg-neon text-ink' : 'glass text-white'}`}
             aria-label="GPS / Walk-Simulator"
           >
-            <Gamepad2 size={20} className={source === 'sim' ? 'text-neon' : 'text-white/70'} />
+            <Gamepad2 size={17} className={simOpen ? 'text-ink' : source === 'sim' ? 'text-neon' : 'text-white/70'} />
+            <span className="text-[11px] font-bold">{source === 'sim' ? 'Simulator' : 'GPS'}</span>
           </motion.button>
         )}
       </div>

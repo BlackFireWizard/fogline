@@ -374,6 +374,24 @@ export default function MapView() {
       }
     };
 
+    /* ---------- walk-to target flag ---------- */
+    let targetMarker: maplibregl.Marker | null = null;
+    const pushWalkTarget = () => {
+      const t = useAppStore.getState().simulator.walkTarget;
+      if (t) {
+        if (!targetMarker) {
+          const el = document.createElement('div');
+          el.className = 'fl-target';
+          el.innerHTML = '<div class="fl-target-ring"></div><div class="fl-target-dot"></div>';
+          targetMarker = new maplibregl.Marker({ element: el, pitchAlignment: 'map', rotationAlignment: 'map' });
+        }
+        targetMarker.setLngLat([t.lng, t.lat]).addTo(map);
+      } else if (targetMarker) {
+        targetMarker.remove();
+        targetMarker = null;
+      }
+    };
+
     /* ---------- heat / skyline ---------- */
     const pushHeat = async (reload: boolean) => {
       const mode = useAppStore.getState().settings.heatMode;
@@ -534,6 +552,7 @@ export default function MapView() {
       if (s.settings.showPlaceNames !== prev.settings.showPlaceNames) applyLabelVisibility();
       if (s.landmarks !== prev.landmarks || s.progress.discovered !== prev.progress.discovered) pushLandmarks();
       if (s.mystery !== prev.mystery) pushMystery();
+      if (s.simulator.walkTarget !== prev.simulator.walkTarget) pushWalkTarget();
       if (s.activities !== prev.activities) void pushHeat(true);
       if (s.settings.showFriends !== prev.settings.showFriends) renderFriends(friendsSim.friends);
       if (s.profile?.avatar !== prev.profile?.avatar) av.face.innerHTML = avatarSvg(s.profile?.avatar ?? 'mia', 'marker');
